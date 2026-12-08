@@ -1,0 +1,6 @@
+package com.balu.Doctor_Booking_App.enums;
+
+public enum SlotStatus {
+    AVAILABLE,
+    BOOKED
+}
