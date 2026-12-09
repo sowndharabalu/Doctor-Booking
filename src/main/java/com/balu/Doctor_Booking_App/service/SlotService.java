@@ -1,55 +1,103 @@
 package com.balu.Doctor_Booking_App.service;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.balu.Doctor_Booking_App.entity.Doctor;
 import com.balu.Doctor_Booking_App.entity.Slot;
 import com.balu.Doctor_Booking_App.enums.SlotStatus;
 import com.balu.Doctor_Booking_App.exception.BadRequestException;
 import com.balu.Doctor_Booking_App.exception.ResourceNotFoundException;
+import com.balu.Doctor_Booking_App.feature.dto.slot.SlotRequest;
+import com.balu.Doctor_Booking_App.feature.dto.slot.SlotResponse;
+import com.balu.Doctor_Booking_App.feature.mapper.SlotMapper;
 import com.balu.Doctor_Booking_App.repository.SlotRepository;
-import org.springframework.stereotype.Service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
-import java.util.List;
 
 @Service
+@Tag(name = "Slot", description = "Slot API")
 public class SlotService {
     private final SlotRepository slotRepository;
     private final DoctorService doctorService;
+    private final SlotMapper mapper;
     public SlotService(SlotRepository slotRepository,
-                       DoctorService doctorService) {
+                       DoctorService doctorService,
+                       SlotMapper mapper) {
         this.slotRepository = slotRepository;
         this.doctorService = doctorService;
+        this.mapper = mapper;
     }
 
-    public Slot createSlot(Long docId, Slot slot){
-        Doctor doctor=doctorService.getDoctorById(docId);
+    @Operation(summary = "Create Slot")
 
-        if(slot.getEndTime().isBefore(slot.getStartTime())) throw new BadRequestException("Slot end time cannot be before start time");
-        if(slot.getDate().isBefore(LocalDate.now())) throw new BadRequestException("Slot date cannot be before form today");
+    @ApiResponse(responseCode = "201", description = "Created")
 
-        slot.setDoctor(doctor);
-        slot.setStatus(SlotStatus.AVAILABLE);
+    public SlotResponse createSlot(Long docId, SlotRequest request){
+        Doctor doctor=doctorService.findDoctorById(docId);
 
-        return slotRepository.save(slot);
+        if(request.endTime().isBefore(request.startTime()))
+            throw new BadRequestException("Slot end time cannot be before start time");
+        if(request.date().isBefore(LocalDate.now()))
+            throw new BadRequestException("Slot date cannot be before form today");
+
+        Slot slot = mapper.toSlot(request,doctor);
+
+        return mapper.toResponse(slotRepository.save(slot));
     }
 
-    public Slot getSlotById(Long slotId){
-        return slotRepository.findById(slotId).orElseThrow(()->new ResourceNotFoundException("Slot not found"));
+    @Operation(summary = "Get Slot By Id")
+
+    @ApiResponse(responseCode = "200", description = "Successful response")
+
+    public SlotResponse getSlotById(Long slotId){
+        Slot slot = findSlotById(slotId);
+
+        return mapper.toResponse(slot);
     }
 
-    public List<Slot> getSlotsByDoctor(Long doctorId, SlotStatus status){
-        if(!slotRepository.existsByDoctorId(doctorId)) throw new ResourceNotFoundException("The doctor does not exist");
+    @Operation(summary = "Get Slots By Doctor")
 
+    @ApiResponse(responseCode = "200", description = "Successful response")
+
+    public Page<SlotResponse> getSlotsByDoctor(Long doctorId,
+                                               SlotStatus status,
+                                               Pageable pageable){
+        if(!slotRepository.existsByDoctorId(doctorId))
+            throw new ResourceNotFoundException("The doctor does not exist");
+
+        Page<SlotResponse> responses;
         if(status  != null){
-            return slotRepository.findByDoctorIdAndStatus(doctorId,status);
+            responses = slotRepository.findByDoctorIdAndStatus(doctorId,status,pageable)
+                    .map(mapper::toResponse);
         }else {
-            return slotRepository.findByDoctorId(doctorId);
+            responses=slotRepository.findByDoctorId(doctorId,pageable)
+                    .map(mapper::toResponse);
+
         }
+        return responses;
     }
 
-    public Slot updateSlotStatus(Slot slot, SlotStatus status){
+    @Operation(summary = "Update Slot Status")
+
+    @ApiResponse(responseCode = "200", description = "Successful response")
+
+    public SlotResponse updateSlotStatus(Slot slot, SlotStatus status){
         slot.setStatus(status);
 
-        return slotRepository.save(slot);
+        return mapper.toResponse(slotRepository.save(slot));
+    }
+
+    @Operation(summary = "Find Slot By Id")
+
+    @ApiResponse(responseCode = "200", description = "Successful response")
+
+    public Slot findSlotById(Long slotId){
+        return slotRepository.findById(slotId)
+                .orElseThrow(() -> new ResourceNotFoundException("Slot not found"));
     }
 }

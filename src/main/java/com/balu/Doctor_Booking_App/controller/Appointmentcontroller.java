@@ -1,15 +1,25 @@
 package com.balu.Doctor_Booking_App.controller;
 
-import com.balu.Doctor_Booking_App.entity.Appointment;
-import com.balu.Doctor_Booking_App.enums.SlotStatus;
+import com.balu.Doctor_Booking_App.feature.dto.appointment.AppointmentRequest;
+import com.balu.Doctor_Booking_App.feature.dto.appointment.AppointmentResponse;
 import com.balu.Doctor_Booking_App.service.AppointmentService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Pageable;
 
 @RestController
 @RequestMapping("/api/appointments")
+@Tag(name = "Appointment", description = "Appointment API")
 public class Appointmentcontroller {
     private final AppointmentService appointmentService;
     public Appointmentcontroller(AppointmentService appointmentService) {
@@ -17,18 +27,32 @@ public class Appointmentcontroller {
     }
 
     @PostMapping
-    public ResponseEntity<Appointment> createAppointment(@RequestBody Appointment appointment, @RequestParam Long slotId, @RequestParam Long patientId){
+    @Operation(summary = "Create Appointment")
+    @ApiResponse(responseCode = "201", description = "Created")
+    public ResponseEntity<AppointmentResponse> createAppointment(@Valid @RequestBody AppointmentRequest request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(appointmentService.bookAppointment(patientId, slotId, appointment));
+                .body(appointmentService.bookAppointment(request));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Appointment> getAppointmentById(@PathVariable Long id){
+    @Operation(summary = "Get Appointment By Id")
+    @ApiResponse(responseCode = "200", description = "Successful response")
+    public ResponseEntity<AppointmentResponse> getAppointmentById(@PathVariable Long id){
         return ResponseEntity.ok(appointmentService.getAppointmentById(id));
     }
 
+    @GetMapping("/{patientId}/appointments")
+    @Operation(summary = "Get Appointments By Patient Id")
+    @ApiResponse(responseCode = "200", description = "Successful response")
+    public ResponseEntity<Page<AppointmentResponse>> getAppointmentsByPatientId(@PathVariable Long patientId,
+                                                                                @PageableDefault(page = 0,size = 10,sort = "createdAt",direction = Sort.Direction.ASC) Pageable pageable){
+        return ResponseEntity.status(HttpStatus.OK).body(appointmentService.getAppointmentsByPatient(patientId, pageable));
+    }
+
     @PutMapping("/{id}/cancel")
-    public ResponseEntity<Appointment> cancelAppointment(@PathVariable Long id){
+    @Operation(summary = "Cancel Appointment")
+    @ApiResponse(responseCode = "200", description = "Successful response")
+    public ResponseEntity<AppointmentResponse> cancelAppointment(@PathVariable Long id){
         return ResponseEntity.ok(appointmentService.cancelAppointment(id));
     }
 }
