@@ -10,6 +10,6 @@ public record AppointmentRequest(
         @NotNull(message = "Slot id can't be null")
         Long slotId,
         @NotBlank(message = "reason not to be empty")
-        @Length(min = 3, max = 25, message = "Reason length should be over 3 and under 25 characters")
+        @Length(min = 3, max = 255, message = "Reason length should be over 3 and under 25 characters")
         String reason){
 }

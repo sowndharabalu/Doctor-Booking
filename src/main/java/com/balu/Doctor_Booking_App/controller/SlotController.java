@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Pageable;
 
 @RestController
-@RequestMapping("/api/slots")
+@RequestMapping("/api/doctors")
 @Tag(name = "Slot", description = "Slot management endpoints")
 public class SlotController {
     private final SlotService slotService;
@@ -28,7 +28,7 @@ public class SlotController {
         this.slotService = slotService;
     }
 
-    @PostMapping("/doctors/{doctorId}/slots")
+    @PostMapping("/{doctorId}/slots")
     @Operation(summary = "Add Slot")
     @ApiResponse(responseCode = "201", description = "Created")
     public ResponseEntity<SlotResponse> addSlot(@PathVariable Long doctorId,
@@ -36,7 +36,7 @@ public class SlotController {
         return ResponseEntity.status(HttpStatus.CREATED).body(slotService.createSlot(doctorId, request));
     }
 
-    @GetMapping("/doctors/{doctorId}/slots")
+    @GetMapping("/{doctorId}/slots")
     @Operation(summary = "Get All Slots")
     @ApiResponse(responseCode = "200", description = "Successful response")
     public ResponseEntity<Page<SlotResponse>> getAllSlots(@PathVariable Long doctorId,

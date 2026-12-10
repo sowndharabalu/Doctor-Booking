@@ -17,11 +17,10 @@ public class User {
     @NotNull
     private String username;
 
-    @Email(message = "Invalid email format")
+    @Email
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s])\\S{8,}$", message = "Invalid password format")
     @NotNull
     private String password;
 

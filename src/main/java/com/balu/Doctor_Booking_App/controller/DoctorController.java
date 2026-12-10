@@ -1,5 +1,6 @@
 package com.balu.Doctor_Booking_App.controller;
 
+import com.balu.Doctor_Booking_App.feature.dto.doctor.UpdateRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -53,7 +54,7 @@ public class DoctorController {
     @Operation(summary = "Update Doctor")
     @ApiResponse(responseCode = "200", description = "Successful response")
     public ResponseEntity<DoctorResponse> updateDoctor(@PathVariable Long id,
-                                                       @Valid @RequestBody DoctorRequest request){
+                                                       @Valid @RequestBody UpdateRequest request){
         return ResponseEntity.ok(doctorService.updateDoctor(id, request));
     }
 

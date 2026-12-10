@@ -1,9 +1,5 @@
 package com.balu.Doctor_Booking_App.service;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 import com.balu.Doctor_Booking_App.entity.Appointment;
 import com.balu.Doctor_Booking_App.entity.Patient;
 import com.balu.Doctor_Booking_App.entity.Slot;
@@ -22,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Pageable;
 
 @Service
-@Tag(name = "Appointment", description = "Appointment API")
 public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final PatientService patientService;
@@ -40,8 +35,6 @@ public class AppointmentService {
     }
 
     @Transactional
-    @Operation(summary = "Book Appointment")
-    @ApiResponse(responseCode = "201", description = "Created")
     public AppointmentResponse bookAppointment(AppointmentRequest request) {
         Patient patient = patientService.findPatientById(request.patientId());
         Slot slot = slotService.findSlotById(request.slotId());
@@ -57,10 +50,6 @@ public class AppointmentService {
         return mapper.toResponse(appointment);
     }
 
-    @Operation(summary = "Get Appointment By Id")
-
-    @ApiResponse(responseCode = "200", description = "Successful response")
-
     public AppointmentResponse getAppointmentById(Long id) {
         Appointment appointment = findAppointmentById(id);
 
@@ -68,8 +57,6 @@ public class AppointmentService {
     }
 
     @Transactional
-    @Operation(summary = "Cancel Appointment")
-    @ApiResponse(responseCode = "200", description = "Successful response")
     public AppointmentResponse cancelAppointment(Long id) {
         Appointment appointment = findAppointmentById(id);
 
@@ -81,18 +68,10 @@ public class AppointmentService {
         return mapper.toResponse(appointmentRepository.save(appointment));
     }
 
-    @Operation(summary = "Get Appointments By Patient")
-
-    @ApiResponse(responseCode = "200", description = "Successful response")
-
     public Page<AppointmentResponse> getAppointmentsByPatient(Long patientId, Pageable pageable) {
         return appointmentRepository.findAllByPatientId(patientId,pageable)
                 .map(mapper::toResponse);
     }
-
-    @Operation(summary = "Find Appointment By Id")
-
-    @ApiResponse(responseCode = "200", description = "Successful response")
 
     public Appointment findAppointmentById(Long id) {
         return appointmentRepository.findById(id)

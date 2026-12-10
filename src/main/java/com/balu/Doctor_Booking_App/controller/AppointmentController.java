@@ -18,11 +18,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Pageable;
 
 @RestController
-@RequestMapping("/api/appointments")
+@RequestMapping("/api")
 @Tag(name = "Appointment", description = "Appointment API")
-public class Appointmentcontroller {
+public class AppointmentController {
     private final AppointmentService appointmentService;
-    public Appointmentcontroller(AppointmentService appointmentService) {
+    public AppointmentController(AppointmentService appointmentService) {
         this.appointmentService = appointmentService;
     }
 
@@ -34,14 +34,14 @@ public class Appointmentcontroller {
                 .body(appointmentService.bookAppointment(request));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/appointments/{id}")
     @Operation(summary = "Get Appointment By Id")
     @ApiResponse(responseCode = "200", description = "Successful response")
     public ResponseEntity<AppointmentResponse> getAppointmentById(@PathVariable Long id){
         return ResponseEntity.ok(appointmentService.getAppointmentById(id));
     }
 
-    @GetMapping("/{patientId}/appointments")
+    @GetMapping("patients/{patientId}/appointments")
     @Operation(summary = "Get Appointments By Patient Id")
     @ApiResponse(responseCode = "200", description = "Successful response")
     public ResponseEntity<Page<AppointmentResponse>> getAppointmentsByPatientId(@PathVariable Long patientId,
@@ -49,7 +49,7 @@ public class Appointmentcontroller {
         return ResponseEntity.status(HttpStatus.OK).body(appointmentService.getAppointmentsByPatient(patientId, pageable));
     }
 
-    @PutMapping("/{id}/cancel")
+    @PutMapping("/appointments/{id}/cancel")
     @Operation(summary = "Cancel Appointment")
     @ApiResponse(responseCode = "200", description = "Successful response")
     public ResponseEntity<AppointmentResponse> cancelAppointment(@PathVariable Long id){

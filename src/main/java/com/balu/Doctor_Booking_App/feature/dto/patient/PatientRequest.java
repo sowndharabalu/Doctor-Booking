@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 public record PatientRequest (
         @NotNull(message = "User Id can't be null")
-        Long user_id,
+        Long userId,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         LocalDate dateOfBirth,
         @Pattern(regexp = "^\\d{10}$", message = "Phone number should be have 10 digits")
