@@ -12,8 +12,9 @@ import com.balu.Doctor_Booking_App.feature.dto.doctor.UpdateRequest;
 import com.balu.Doctor_Booking_App.feature.mapper.DoctorMapper;
 import com.balu.Doctor_Booking_App.repository.DoctorRepository;
 import com.balu.Doctor_Booking_App.repository.SlotRepository;
-
+import com.balu.Doctor_Booking_App.security.CurrentUserService;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Pageable;
 
@@ -23,23 +24,27 @@ public class DoctorService {
     private final SlotRepository slotRepository;
     private final UserService userService;
     private final DoctorMapper mapper;
+    private final CurrentUserService currentUser;
+
     public DoctorService(DoctorRepository doctorRepository,
                          UserService userService,
                          SlotRepository slotRepository,
-                         DoctorMapper mapper) {
+                         DoctorMapper mapper,
+                         CurrentUserService currentUser) {
         this.doctorRepository = doctorRepository;
         this.userService = userService;
         this.slotRepository = slotRepository;
         this.mapper = mapper;
+        this.currentUser = currentUser;
     }
 
     public DoctorResponse createDoctor(DoctorRequest request) {
         User user = userService.findUserById(request.userId());
 
-        if (!user.getRole().equals(Role.ROLE_DOCTOR)) throw  new BadRequestException("The User is not a doctor");
-        if(doctorRepository.existsByUserId(request.userId())) throw new ConflictException("The Doctor already exists");
+        if (!user.getRole().equals(Role.ROLE_DOCTOR)) throw new BadRequestException("The User is not a doctor");
+        if (doctorRepository.existsByUserId(request.userId())) throw new ConflictException("The Doctor already exists");
 
-        Doctor doctor = doctorRepository.save(mapper.toDoctor(request,user));
+        Doctor doctor = doctorRepository.save(mapper.toDoctor(request, user));
 
         return mapper.toResponse(doctor);
     }
@@ -48,7 +53,7 @@ public class DoctorService {
         return doctorRepository.findAll(pageable).map(mapper::toResponse);
     }
 
-    public DoctorResponse getDoctorById(Long id){
+    public DoctorResponse getDoctorById(Long id) {
         Doctor doctor = findDoctorById(id);
 
         return mapper.toResponse(doctor);
@@ -57,22 +62,27 @@ public class DoctorService {
     public DoctorResponse updateDoctor(Long id, UpdateRequest request) {
         Doctor exist = findDoctorById(id);
 
-        Doctor doctor=doctorRepository.save(mapper.updateDoctor(request,exist));
+        if (!currentUser.isAdmin()
+                && !exist.getUser().getEmail().equals(currentUser.getCurrentEmail())) {
+            throw new AccessDeniedException("Access Denied");
+        }
+
+        Doctor doctor = doctorRepository.save(mapper.updateDoctor(request, exist));
 
         return mapper.toResponse(doctor);
     }
 
-    public void deleteDoctorById(Long id){
+    public void deleteDoctorById(Long id) {
         Long doc_id = getDoctorById(id).id();
 
-        if(slotRepository.existsByDoctorId(id))
+        if (slotRepository.existsByDoctorId(id))
             throw new ConflictException("Doctor already appointed in a slot");
 
         doctorRepository.deleteById(doc_id);
     }
 
-    public Doctor findDoctorById(Long id){
+    public Doctor findDoctorById(Long id) {
         return doctorRepository.findById(id).
-                orElseThrow(()->new ResourceNotFoundException("Doctor not found"));
+                orElseThrow(() -> new ResourceNotFoundException("Doctor not found"));
     }
 }

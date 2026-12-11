@@ -6,11 +6,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
-public record PatientRequest (
-        @NotNull(message = "User Id can't be null")
-        Long userId,
+public record PatientRequest(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         LocalDate dateOfBirth,
         @Pattern(regexp = "^\\d{10}$", message = "Phone number should be have 10 digits")
-        String phone){
+        String phone) {
 }

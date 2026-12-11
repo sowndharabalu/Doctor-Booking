@@ -7,7 +7,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-public record SlotRequest (
+public record SlotRequest(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         @FutureOrPresent(message = "Date can't be in past")
         @NotNull(message = "Date Should be mentioned")
@@ -17,5 +17,5 @@ public record SlotRequest (
         LocalTime startTime,
         @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
         @NotNull(message = "End should be mentioned")
-        LocalTime endTime){
+        LocalTime endTime) {
 }

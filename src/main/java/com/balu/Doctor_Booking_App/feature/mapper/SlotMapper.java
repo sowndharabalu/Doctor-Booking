@@ -18,7 +18,7 @@ public class SlotMapper {
         return slot;
     }
 
-    public SlotResponse toResponse(Slot slot){
+    public SlotResponse toResponse(Slot slot) {
         Doctor doctor = slot.getDoctor();
 
         return new SlotResponse(slot.getId(),

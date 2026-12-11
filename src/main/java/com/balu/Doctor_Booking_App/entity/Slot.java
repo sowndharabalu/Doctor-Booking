@@ -9,33 +9,43 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
+@Table(
+        name = "slots",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_slot_doctor_date_start",
+                columnNames = {"doctor_id", "date", "start_time"}
+        )
+)
 public class Slot {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "doctor_id", nullable = false)
     private Doctor doctor;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    @NotNull
+    @JoinColumn(name = "date", nullable = false)
     private LocalDate date;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
-    @NotNull
+    @JoinColumn(name = "start_time", nullable = false)
     private LocalTime startTime;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
-    @NotNull
+    @JoinColumn(name = "end_time", nullable = false)
     private LocalTime endTime;
 
     @Enumerated(EnumType.STRING)
     @NotNull
-    private SlotStatus status=SlotStatus.AVAILABLE;
+    private SlotStatus status = SlotStatus.AVAILABLE;
 
+    @Version
+    private Integer version;
 
-    public Slot() {}
+    public Slot() {
+    }
 
     public Slot(Long id, Doctor doctor, LocalDate date, LocalTime startTime, LocalTime endTime, SlotStatus status) {
         this.id = id;

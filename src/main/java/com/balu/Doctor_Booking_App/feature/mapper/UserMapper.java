@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 public class UserMapper {
     public User toUser(UserRequest request, String password) {
 
-        User user= new User();
+        User user = new User();
         user.setUsername(request.name());
         user.setPassword(password);
         user.setEmail(request.email());

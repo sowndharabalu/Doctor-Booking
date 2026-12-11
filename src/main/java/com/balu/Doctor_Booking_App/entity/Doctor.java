@@ -23,7 +23,8 @@ public class Doctor {
     @Positive
     private Integer yearsOfExperience;
 
-    public Doctor() {}
+    public Doctor() {
+    }
 
     public Doctor(Long id, User user, String specialization, String qualification, Integer yearsOfExperience) {
         this.id = id;

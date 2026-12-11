@@ -22,7 +22,8 @@ public class Patient {
 
     private String phone;
 
-    public Patient() {}
+    public Patient() {
+    }
 
     public Patient(Long id, User user, LocalDate dateOfBirth, String phone) {
         this.id = id;

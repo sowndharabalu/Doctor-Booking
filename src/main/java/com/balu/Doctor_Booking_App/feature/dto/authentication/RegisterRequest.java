@@ -12,7 +12,7 @@ public record RegisterRequest(
         @Email
         String email,
         @NotNull(message = "Password is not provided")
-        @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s])\\S{8,}$",message = "Password should have minimum 8 characters, at-least one number, a special character, capital and small letter")
+        @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s])\\S{8,}$", message = "Password should have minimum 8 characters, at-least one number, a special character, capital and small letter")
         String password
 ) {
 }

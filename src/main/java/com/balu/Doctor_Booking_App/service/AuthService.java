@@ -18,6 +18,7 @@ public class AuthService {
     private final UserService userservice;
     private final AuthenticationManager manager;
     private final JwtService jwtService;
+
     public AuthService(UserService userservice,
                        AuthenticationManager manager,
                        JwtService jwtService) {
@@ -27,7 +28,7 @@ public class AuthService {
     }
 
     public UserResponse register(RegisterRequest request) {
-        UserRequest userRequest=new UserRequest(
+        UserRequest userRequest = new UserRequest(
                 request.name(),
                 request.email(),
                 request.password(),
@@ -38,13 +39,13 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        Authentication authentication=manager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email(),request.password()));
+        Authentication authentication = manager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.email(), request.password()));
 
-        UserDetails user=(UserDetails) authentication.getPrincipal();
-        String token= jwtService.generateToken(user);
+        UserDetails user = (UserDetails) authentication.getPrincipal();
+        String token = jwtService.generateToken(user);
         Role role = jwtService.extractRole(token);
-        Long expirationSec= jwtService.getExpirationSec();
+        Long expirationSec = jwtService.getExpirationSec();
 
         return new AuthResponse(
                 token,

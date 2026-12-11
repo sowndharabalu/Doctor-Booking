@@ -28,7 +28,8 @@ public class User {
     @NotNull
     private Role role;
 
-    public User() {}
+    public User() {
+    }
 
     public User(Long id, String username, String email, String password, Role role) {
         this.id = id;

@@ -33,7 +33,8 @@ public class Appointment {
     @NotNull
     private LocalDateTime createdAt;
 
-    public Appointment() {}
+    public Appointment() {
+    }
 
     public Appointment(Long id, Patient patient, Slot slot, AppointmentStatus status, LocalDateTime createdAt) {
         this.id = id;

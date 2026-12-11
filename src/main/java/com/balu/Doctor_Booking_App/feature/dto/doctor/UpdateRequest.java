@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-public record UpdateRequest (
+public record UpdateRequest(
         @NotBlank(message = "Specialization must be mentioned")
         @Size(min = 3, max = 255, message = "Specialization length should be over 3 and under 25 characters")
         String specialization,

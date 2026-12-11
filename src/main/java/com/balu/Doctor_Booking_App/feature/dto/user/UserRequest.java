@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import org.hibernate.validator.constraints.Length;
 
-public record UserRequest (
+public record UserRequest(
         @NotBlank(message = "Name is must be included")
         @Length(min = 2, max = 20, message = "Name length can't be under 2 or over 20")
         String name,
@@ -18,5 +18,5 @@ public record UserRequest (
         @NotNull(message = "Password can't be null")
         String password,
         @NotNull(message = "Role should be mentioned")
-        Role role){
+        Role role) {
 }
