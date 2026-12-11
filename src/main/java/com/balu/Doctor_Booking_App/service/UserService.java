@@ -9,16 +9,20 @@ import com.balu.Doctor_Booking_App.feature.mapper.UserMapper;
 import com.balu.Doctor_Booking_App.repository.UserRepository;
 
 import org.springframework.data.domain.Page;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Pageable;
 
 @Service
 public class UserService {
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
     private final UserMapper mapper;
     public UserService(UserRepository userRepository,
-                       UserMapper mapper) {
+                       UserMapper mapper,
+                       PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
         this.mapper = mapper;
     }
 
@@ -26,7 +30,8 @@ public class UserService {
         if(userRepository.existsByEmail(request.email()))
             throw new ConflictException("Email already exists");
 
-        User user = mapper.toUser(request);
+        String password = passwordEncoder.encode(request.password());
+        User user = mapper.toUser(request,password);
 
         return mapper.toResponse(userRepository.save(user));
     }
